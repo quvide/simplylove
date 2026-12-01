@@ -34,8 +34,12 @@ end
 --- A chart's techs by the measures they are in, then by how often they occur, stepjumps counted as jumps:
 --- { {code=, count=, measures=, share=, bins={ {measure, n}, ... }}, ... }.
 --- `share` is `measures` over the measures with steps; bins' measures are 1-based.
-SLTechItems = function(steps, player, withJumps)
+--- nil while the engine is still analyzing the chart; with queue = false it is
+--- only looked up, not queued for analysis.
+SLTechItems = function(steps, player, withJumps, queue)
 	if not SLTechAvailable(steps) then return {} end
+	local profile = steps:GetTechProfile(player, queue ~= false)
+	if not profile then return nil end
 	local played = 0
 	for _, n in ipairs(steps:GetNotesPerMeasure(player)) do
 		if n > 0 then played = played + 1 end
@@ -43,7 +47,7 @@ SLTechItems = function(steps, player, withJumps)
 	played = math.max(played, 1)
 
 	local items = {}
-	for code, bins in pairs(MergedProfile(steps:GetTechProfile(player))) do
+	for code, bins in pairs(MergedProfile(profile)) do
 		if #bins > 0 and (withJumps or not NotTech[code]) then
 			local count = 0
 			for _, bin in ipairs(bins) do count = count + bin[2] end

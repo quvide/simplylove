@@ -270,7 +270,7 @@ af2[#af2+1] = Def.ActorFrame{
 			self:diffuse((ThemePrefs.Get("RainbowMode") and not HolidayCheer()) and {0, 0, 0, 1} or {1, 1, 1, 1})
 		end,
 		RedrawCommand=function(self)
-			SLTechLine_Set(self, SL[pn].Streams.TechItems)
+			SLTechLine_Set(self, SL[pn].Streams.TechItems or {})
 		end
 	},
 
@@ -287,6 +287,18 @@ af2[#af2+1] = Def.ActorFrame{
 }
 
 local af3 = af2[#af2]
+
+-- The engine analyzes the chart in the background; redraw once it is done.
+af3.RedrawCommand = function(self)
+	self:stoptweening()
+	if SL[pn].Streams.TechItems == nil then self:sleep(0.25):queuecommand("TechPoll") end
+end
+af3.TechPollCommand = function(self)
+	local steps = GAMESTATE:GetCurrentSteps(player)
+	if not steps then return end
+	SL[pn].Streams.TechItems = SLTechItems(steps, player, true)
+	self:playcommand("Redraw")
+end
 
 -- Tech lanes: one row per tech, a cell per measure it is in, shaded by its
 -- count on one scale for every lane. Measures are placed in time like the
@@ -309,7 +321,7 @@ local lanes = Def.ActorFrame{
 		local song = GAMESTATE:GetCurrentSong()
 		local steps = GAMESTATE:GetCurrentSteps(player)
 		local items = {}
-		for i, item in ipairs(SL[pn].Streams.TechItems) do
+		for i, item in ipairs(SL[pn].Streams.TechItems or {}) do
 			if i > MaxLanes then break end
 			items[i] = item
 		end

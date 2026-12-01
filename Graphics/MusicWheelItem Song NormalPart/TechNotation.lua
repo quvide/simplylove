@@ -18,7 +18,12 @@ local function Draw(self, song, steps)
 		self:y(0)
 	end
 
-	SLTechLine_Set(self, SLTechItems(steps, player))
+	self.TechSong, self.TechSteps = song, steps
+	self:stoptweening()
+	local items = SLTechItems(steps, player, false, false)
+	SLTechLine_Set(self, items or {})
+	-- Queue the chart only once the wheel has stopped here, then wait for it.
+	if not items then self:sleep(0.3):queuecommand("TechPoll") end
 	self:visible(true)
 end
 
@@ -30,4 +35,13 @@ return MusicWheelItem(player, Def.BitmapText {
 		if DarkUI() then self:diffuse(0, 0, 0, 1) end
 	end,
 	Draw = Draw,
+	TechPollCommand = function(self)
+		if self.LatestSong ~= self.TechSong then return end
+		local items = SLTechItems(self.TechSteps, player, false)
+		if items then
+			SLTechLine_Set(self, items)
+		else
+			self:sleep(0.25):queuecommand("TechPoll")
+		end
+	end,
 })

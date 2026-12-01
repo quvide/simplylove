@@ -380,11 +380,10 @@ SL_CustomPrefs.Get = function()
 		MusicWheelTechNotation = {
 			Default = "No",
 			Choices = {
-				THEME:GetString("ThemePrefs", "Verbose"),
-				THEME:GetString("ThemePrefs", "Condensed"),
+				THEME:GetString("ThemePrefs", "On"),
 				THEME:GetString("ThemePrefs", "No")
 			},
-			Values = { "Verbose", "Condensed", "No" }
+			Values = { "On", "No" }
 		},
 
 		MusicWheelScore = {

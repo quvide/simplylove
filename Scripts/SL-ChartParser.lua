@@ -345,7 +345,7 @@ ParseChartInfo = function(steps, pn)
 	SL[pn].Streams.NPSperMeasure = steps:GetNpsPerMeasure(player)
 	SL[pn].Streams.PeakNPS = steps:GetPeakNps(player)
 
-	SL[pn].Streams.TechItems = SLTechItems(steps, player)
+	SL[pn].Streams.TechItems = SLTechItems(steps, player, true)
 end
 
 -- Computing the GrooveStats hash requires decompressing the chart's NoteData, which is expensive.

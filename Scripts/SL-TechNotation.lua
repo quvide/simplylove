@@ -5,11 +5,33 @@
 -- Jumps are in nearly every chart and say little about its tech.
 local NotTech = { JU = true }
 
+-- Stepjumps are shown as jumps. libparity labels a row one or the other, never both.
+local MergeInto = { SJ = "JU" }
+
+local function MergedProfile(profile)
+	local merged = {}
+	for code, bins in pairs(profile) do
+		local into = MergeInto[code] or code
+		local byMeasure = merged[into] or {}
+		for _, bin in ipairs(bins) do
+			byMeasure[bin[1]] = (byMeasure[bin[1]] or 0) + bin[2]
+		end
+		merged[into] = byMeasure
+	end
+	for code, byMeasure in pairs(merged) do
+		local bins = {}
+		for measure, n in pairs(byMeasure) do bins[#bins+1] = {measure, n} end
+		table.sort(bins, function(a, b) return a[1] < b[1] end)
+		merged[code] = bins
+	end
+	return merged
+end
+
 SLTechAvailable = function(steps)
 	return steps ~= nil and steps.GetTechProfile ~= nil
 end
 
---- A chart's techs by the measures they are in, then by how often they occur:
+--- A chart's techs by the measures they are in, then by how often they occur, stepjumps counted as jumps:
 --- { {code=, count=, measures=, share=, bins={ {measure, n}, ... }}, ... }.
 --- `share` is `measures` over the measures with steps; bins' measures are 1-based.
 SLTechItems = function(steps, player, withJumps)
@@ -21,7 +43,7 @@ SLTechItems = function(steps, player, withJumps)
 	played = math.max(played, 1)
 
 	local items = {}
-	for code, bins in pairs(steps:GetTechProfile(player)) do
+	for code, bins in pairs(MergedProfile(steps:GetTechProfile(player))) do
 		if #bins > 0 and (withJumps or not NotTech[code]) then
 			local count = 0
 			for _, bin in ipairs(bins) do count = count + bin[2] end
